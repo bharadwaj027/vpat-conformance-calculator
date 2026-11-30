@@ -157,6 +157,11 @@ ins{background:#dcf5e3;text-decoration:none}
 .runrow input{flex:1;min-width:0;width:100%;max-width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);color:var(--tx)}
 @media (min-width:560px){.runrow input{width:auto;min-width:260px}}
 .runrow button[hidden]{display:none}
+.acc-run{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd2)}
+.acc-run label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.acc-run .runrow input{min-width:0}
+.acc-run .btn{padding:7px 14px;font-size:13px}
+#acc-runStatus.err{color:var(--dns)}
 .status-msg.ok{display:block;background:var(--okbg);color:var(--ok);border:1px solid #b9dfc8}
 .ordiv{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:4px 0 12px}
 .ordiv::before,.ordiv::after{content:"";flex:1;border-top:1px solid var(--bd)}
@@ -443,6 +448,11 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
           <label for="f-acc-xlsx">axe Auditor export (.xlsx / .csv)</label>
           <input type="file" id="f-acc-xlsx" accept=".xlsx,.xls,.csv">
           <div class="fmeta" id="m-acc-xlsx" aria-live="polite"></div>
+          <div class="acc-run helper-only">
+            <label for="acc-runUrl">or load it from the Test Run</label>
+            <div class="runrow"><input id="acc-runUrl" type="text" autocomplete="off" spellcheck="false" placeholder="Test Run URL or ID"><button type="button" class="btn secondary" id="acc-runLoad">Load</button></div>
+            <div role="status" aria-live="polite"><div class="fmeta" id="acc-runStatus"></div></div>
+          </div>
         </div>
       </div>
       <div class="controls">
@@ -2087,6 +2097,30 @@ if(!window.FROM_A11Y_HELPER){const pc=document.getElementById('panel-calc');if(p
  const h1=document.getElementById('sect1');if(h1)h1.textContent='1. Upload audit CSV(s)';
  const lead=document.getElementById('calcLead');if(lead)lead.innerHTML='Upload axe Auditor CSV exports and read per-criterion conformance. Several files combine cumulatively across platforms. Shared components are not mapped to pages and do not count toward the page share; only pages that fail a criterion directly do. Nothing is stored in this browser, so each VPAT starts completely clean.';
  const sub=document.getElementById('dqSub');if(sub)sub.textContent='Per-criterion conformance for axe Auditor based audits. 100% browser-based; nothing leaves your machine.';}
+// Accuracy Checker: the "axe Auditor export" can come from a Test Run instead of a file. The run's CSV becomes the
+// slot's file (XLSX.read reads CSV too), so the check itself is unchanged.
+async function accLoadRun(){const inp=document.getElementById('acc-runUrl'),btn=document.getElementById('acc-runLoad'),st=document.getElementById('acc-runStatus');
+ const say=(m,err)=>{st.textContent=m;st.className='fmeta'+(err?' err':'');};
+ const text=inp.value.trim();
+ if(!runIdOf(text)){say('Paste an axe Auditor Test Run URL or ID.',true);inp.focus();return;}
+ btn.disabled=true;say('Looking for A11y Helper\u2026');
+ try{
+  if(!await bridgeReady(1500)){say(NO_EXT_MSG,true);return;}
+  const id='acc-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  say('Opening the Test Run in axe Auditor\u2026');
+  const run=await new Promise((resolve,reject)=>{RUN_BRIDGE.jobs[id]={resolve,reject,progress:p=>{const t=runProgressText(p);if(t)say(t);}};
+   window.postMessage({source:'vpat-suite',type:'loadRun',id,text},location.origin);});
+  const name=(run.name||('Test Run '+String(run.runId||'').slice(0,8))).replace(/[\\/:*?"<>|]+/g,' ').trim();
+  const file=new File([run.csv||''],name+' (Test Run).csv',{type:'text/csv'});
+  const n=Math.max(0,String(run.csv||'').split(/\r?\n/).filter(l=>l.trim()).length-1);
+  accFiles.xlsx=file;document.getElementById('f-acc-xlsx').value='';
+  document.getElementById('slot-acc-xlsx').classList.add('loaded');
+  document.getElementById('m-acc-xlsx').textContent='Loaded from Test Run: '+(run.name||run.runId)+' (about '+n+' issue row'+(n!=1?'s':'')+')';
+  say('');accEnable();
+ }catch(e){say(runErrorText(e),true);}
+ finally{btn.disabled=false;}}
+document.getElementById('acc-runLoad').onclick=accLoadRun;
+document.getElementById('acc-runUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accLoadRun();}});
 // suite.html#calc?run=<url or id> / index.html?run=<url or id> pre-fills the field
 (()=>{try{const q=new URLSearchParams(location.search).get('run');if(q)document.getElementById('runUrl').value=q;}catch(e){}})();
 </script>
