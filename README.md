@@ -6,7 +6,14 @@ Per-criterion VPAT conformance from an axe Auditor Test Run or CSV export. Part 
 **Live:** https://bharadwaj027.github.io/vpat-conformance-calculator/
 
 Built on [Adithya's VPAT Conformance Calculator v6](https://adithyads007.github.io/vpat-conformance-calculator-v6/)
-(the first commit in this repo is v6 as published). The Accuracy Checker and VPAT Changelog tabs are unchanged.
+(the first commit in this repo is v6 as published). In the suite its tab is **Adithya's repo Conformance calculator**.
+
+**Which tabs show:** opened from the link (or the suite link), only the Conformance Calculator shows. Opened from
+A11y Helper's **VPAT** add-on card, the Accuracy Checker and VPAT Changelog tabs (unchanged from v6) show too. The page
+tells the two apart by `location.ancestorOrigins`: inside A11y Helper an ancestor frame is a `chrome-extension://` page.
+
+**Sections:** 1. Load a Test Run or upload CSV(s) · 2. Set target, applicability & page count · 3. Project-wide /
+app-wide pages · 4. Conformance results · 5. Failures by page. The v6 component-mapping section is gone.
 
 ## What changed from v6
 
@@ -21,8 +28,8 @@ Components are no longer used in the page count.
 | **Supports** | no findings |
 
 - **Pages failing %** = pages where the criterion fails directly ÷ in-scope pages. Project-wide issues count on the
-  real pages they are mapped to (section 2b), as before.
-- **Components are not mapped to pages.** Section 2 lists each component and the criteria it fails, for review only.
+  real pages they are mapped to (section 3), as before.
+- **Components are not mapped to pages** and have no section of their own; they appear in the results' Failed on column.
   A component finding still keeps a criterion from Supports, and a component blocker still makes it Does Not Support.
 - Exactly 50% is **not** over half, so it stays Partially Supports.
 - Remarks name the affected pages and, separately, the shared components
@@ -40,7 +47,7 @@ Section 1 takes an axe Auditor Test Run URL (or its ID) as well as CSV uploads. 
 Load several runs (Desktop, Mobile…) to combine them, as with several CSVs. Loading the same run again replaces it.
 `index.html?run=<url or id>` pre-fills the field.
 
-**This needs the A11y Helper extension** in the same browser, with you signed in to axe Auditor. A web page
+**This needs A11y Helper with its VPAT add-on** in the same browser, with you signed in to axe Auditor. A web page
 can't read axe Auditor itself, so A11y Helper does it with the same reader as its QA Tool. Without it, the
 field explains that and CSV upload works as before.
 

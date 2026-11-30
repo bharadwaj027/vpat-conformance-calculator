@@ -37,6 +37,7 @@ a{color:var(--accent)}
 .dq-title p{margin:3px 0 0;font-size:13px;color:#c7d3e6}
 .dq-badge{margin-left:auto;flex:none;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:5px 10px;border-radius:20px;color:#e6edf7}
 /* ===== Tabs ===== */
+html.standalone .dq-tabs,html.standalone #panel-accuracy,html.standalone #panel-changelog{display:none!important}
 .dq-tabs{background:var(--dq-navy2);border-bottom:1px solid #2a3a57}
 .dq-tabs .inner{max-width:1180px;margin:0 auto;padding:0 22px;display:flex;gap:4px;overflow-x:auto}
 .dq-tabs button{appearance:none;background:transparent;border:0;border-bottom:3px solid transparent;color:#c7d3e6;font:inherit;font-size:14px;font-weight:600;padding:14px 18px;cursor:pointer;white-space:nowrap;border-radius:0}
@@ -284,15 +285,21 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
  div[style*="overflow-x"]{-webkit-overflow-scrolling:touch}
 }
 </style></head><body>
+<script>
+/* Accuracy Checker and VPAT Changelog are shown only when this page runs inside A11y Helper (its VPAT add-on frames the
+   VPAT Tools Suite, so an ancestor frame is a chrome-extension:// page). Opened from the link, only the calculator shows. */
+(function(){var a=[];try{a=Array.prototype.slice.call((location.ancestorOrigins)||[]);}catch(e){}
+ window.FROM_A11Y_HELPER=a.some(function(o){return /^chrome-extension:\/\//.test(o);});
+ if(!window.FROM_A11Y_HELPER)document.documentElement.classList.add("standalone");})();
+</script>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="dq-header">
   <div class="inner">
     <div class="dq-mark" aria-hidden="true"><div class="logo">dq</div><div class="word">deque<small>Accessibility</small></div></div>
-    <div class="dq-title"><h1>VPAT Verifier &amp; Conformance Suite</h1><p>Conformance calculation, VPAT accuracy checking and change logs for axe Auditor based audits. 100% browser-based; nothing leaves your machine.</p></div>
-    <span class="dq-badge">v7 · Internal QA tool</span>
+    <div class="dq-title"><h1>VPAT Verifier &amp; Conformance Suite</h1><p id="dqSub">Conformance calculation, VPAT accuracy checking and change logs for axe Auditor based audits. 100% browser-based; nothing leaves your machine.</p></div>
   </div>
 </header>
-<nav class="dq-tabs" aria-label="Tools">
+<nav class="dq-tabs" aria-label="Tools" id="dqTabs">
   <div class="inner" role="tablist">
     <button role="tab" id="tab-calc" aria-selected="true" aria-controls="panel-calc"><span class="k" aria-hidden="true">1</span>Conformance Calculator</button>
     <button role="tab" id="tab-accuracy" aria-selected="false" aria-controls="panel-accuracy" tabindex="-1"><span class="k" aria-hidden="true">2</span>Accuracy Checker</button>
@@ -311,9 +318,8 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 <li><b>Pick your WCAG target</b> (version + level) below. This defines the full set of success criteria your VPAT covers, so the tool can count Supports and Not Applicable, not just failures.</li>
 <li><b>Set the true page count.</b> Pages with zero issues never appear in the CSV, so by default the denominator only counts pages that have findings &mdash; which inflates Coverage %. Enter <b>Total pages in scope</b>, paste the <b>full page list</b>, or use <b>Add pages manually</b> for individual zero-issue pages, so percentages use the real denominator and those pages are selectable in every mapping list.</li>
 <li><b>Load the Test Run</b>: paste its axe Auditor URL (or ID) and press <b>Load Test Run</b>. This needs the <b>A11y Helper</b> extension in this browser and your axe Auditor sign-in; it reads the run's issues and its full page list, so pages with zero issues are counted too. Or <b>upload one or more CSV exports</b> instead. Runs and files from different platforms (web, iOS, Android&hellip;) are merged cumulatively: a page that fails a criterion on <i>any</i> platform is counted as failing.</li>
-<li><b>Review components</b> (section 2). Components are listed with the criteria they fail. They are <b>not</b> mapped to pages and do not count toward the page share; a component finding makes the criterion at least Partially Supports, and a component blocker makes it Does Not Support.</li>
-<li><b>Handle project-wide pages</b> (optional). If your audit logs application-wide issues on a dedicated <b>project-wide / app-wide page</b>, mark it in section 2b. It is dropped from the page count, and you map each of its issues to the real pages where they reproduce (or <b>All pages</b>). Those issues then count as <b>direct page failures</b> on the mapped pages, just like any other page failure.</li>
-<li><b>Read the conformance table.</b> Each criterion shows <b>Pages failing %</b> = the pages where it fails directly (including project-wide issues mapped in 2b) out of in-scope pages. The rule: <b>Does Not Support</b> if a <b>blocker</b> is present anywhere, <b>or</b> it fails on <b>more than 50%</b> of in-scope pages. 50% or fewer, with findings, is <b>Partially Supports</b>; nothing found is <b>Supports</b>. Components never add to the page count.</li>
+<li><b>Handle project-wide pages</b> (optional). If your audit logs application-wide issues on a dedicated <b>project-wide / app-wide page</b>, mark it in section 3. It is dropped from the page count, and you map each of its issues to the real pages where they reproduce (or <b>All pages</b>). Those issues then count as <b>direct page failures</b> on the mapped pages, just like any other page failure.</li>
+<li><b>Read the conformance table.</b> Each criterion shows <b>Pages failing %</b> = the pages where it fails directly (including project-wide issues mapped in section 3) out of in-scope pages. The rule: <b>Does Not Support</b> if a <b>blocker</b> is present anywhere, <b>or</b> it fails on <b>more than 50%</b> of in-scope pages. 50% or fewer, with findings, is <b>Partially Supports</b>; nothing found is <b>Supports</b>. Components never add to the page count.</li>
 <li><b>Override a verdict</b> in the last column when needed: <b>Not Applicable</b> where a criterion does not apply, and (for WCAG AAA criteria only, per ITI rules) <b>Not Evaluated</b> or <b>Supports</b>. AAA criteria with no findings default to Not Evaluated.</li>
 <li><b>Draft remarks.</b> On any Partially Supports / Does Not Support row, click <b>Remarks</b> to generate ITI-style "Remarks &amp; Explanations" text listing the affected pages and shared components &mdash; edit it before pasting into your ACR.</li>
 <li><b>Export CSV</b> to drop the results straight into your VPAT. Nothing is stored in this browser \u2014 refreshing the page or clicking <b>Start new VPAT</b> gives a completely clean slate, so one VPAT's data never leaks into the next. Export your CSV before closing the tab.</li>
@@ -347,7 +353,7 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 </div>
 
 </div></details>
-<details class="sect" open><summary><h2>1b. Set target, applicability &amp; page count</h2></summary>
+<details class="sect" open><summary><h2>2. Set target, applicability &amp; page count</h2></summary>
 <div class="sbody">
 <div class="opts" style="margin:0 0 12px">
 <label>WCAG target:&nbsp;<select id="target">
@@ -386,12 +392,7 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 </div>
 
 </div></details>
-<details class="sect" open><summary><h2>2. Components (not counted toward the page share)</h2></summary>
-<div class="sbody">
-<div id="comps"><p class="empty">Load a Test Run or upload a CSV to list its components.</p></div>
-
-</div></details>
-<details class="sect" open><summary><h2>2b. Project-wide / app-wide pages</h2></summary>
+<details class="sect" open><summary><h2>3. Project-wide / app-wide pages</h2></summary>
 <div class="sbody">
 <details class="help" style="margin:0 0 10px"><summary>What is this, and when do I use it?</summary>
 <p style="margin:8px 0 6px;color:var(--mut);font-size:13px">Sometimes an audit includes a deliberate <b>project-wide / app-wide page</b> — a container used to log issues that are common across the whole application rather than tied to one screen. Such a page is not a real screen, so counting it as one would distort the page total and Coverage&nbsp;%.</p>
@@ -400,7 +401,7 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 <div id="pwpages"><p class="empty">Upload a CSV to choose project-wide pages.</p></div>
 
 </div></details>
-<details class="sect" open><summary><h2>3. Conformance results</h2></summary>
+<details class="sect" open><summary><h2>4. Conformance results</h2></summary>
 <div class="sbody">
 <div class="toolbar" style="margin:0 0 12px"><label style="font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px">Filter by page:&nbsp;<select id="pageFilter" aria-label="Show only criteria failing on a chosen page" style="font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);max-width:240px"><option value="">All pages</option></select></label><span class="sp"></span><button onclick="exportCSV()">Export CSV</button><button onclick="resetMap()">Reset project-wide &amp; overrides</button><button onclick="newVpat()">Start new VPAT</button></div>
 <div id="pfBanner"></div>
@@ -413,11 +414,11 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 <details class="lsec" id="aaaDetails" open style="display:none"><summary><h3 id="aaaHeading">Level AAA</h3></summary>
 <div id="aaaWrap" style="overflow-x:auto"><table><thead><tr><th scope="col">SC</th><th scope="col">Criterion</th><th scope="col">Pages failing</th><th scope="col">Pages failing %</th><th scope="col">Conformance</th><th scope="col">Failed on</th><th scope="col">Override</th></tr></thead>
 <tbody id="rows-aaa"></tbody></table></div></details>
-<p class="note"><b>How the verdict is decided.</b> <b>Does Not Support</b> if (1) a <b>blocker</b> issue is present anywhere (on a page or a component), <b>or</b> (2) the criterion fails directly on <b>more than 50%</b> of in-scope pages. With findings on <b>50% of pages or fewer</b> and no blocker it is <b>Partially Supports</b>; no findings is <b>Supports</b>. <b>Pages failing %</b> counts only pages that fail directly (project-wide issues count on the pages they are mapped to in 2b). Components are <b>not</b> mapped to pages and never add to that count, but a component finding keeps a criterion from Supports. Project-wide pages are excluded from the page count. Rows marked Not Applicable by the platform/content defaults above can still be overridden per row.</p>
+<p class="note"><b>How the verdict is decided.</b> <b>Does Not Support</b> if (1) a <b>blocker</b> issue is present anywhere (on a page or a component), <b>or</b> (2) the criterion fails directly on <b>more than 50%</b> of in-scope pages. With findings on <b>50% of pages or fewer</b> and no blocker it is <b>Partially Supports</b>; no findings is <b>Supports</b>. <b>Pages failing %</b> counts only pages that fail directly (project-wide issues count on the pages they are mapped to in section 3). Components are <b>not</b> mapped to pages and never add to that count, but a component finding keeps a criterion from Supports. Project-wide pages are excluded from the page count. Rows marked Not Applicable by the platform/content defaults above can still be overridden per row.</p>
 </div></details>
-<details class="sect" open><summary><h2>4. Failures by page</h2></summary>
+<details class="sect" open><summary><h2>5. Failures by page</h2></summary>
 <div class="sbody">
-<p class="note" style="margin:0 0 10px">A page-by-page view of the results. Each page lists every failure that <b>reaches</b> it: its own direct issues and project-wide issues redistributed onto it. This is the same page count that drives the verdict, seen per page instead of per criterion. Component findings are listed in section 2.</p>
+<p class="note" style="margin:0 0 10px">A page-by-page view of the results. Each page lists every failure that <b>reaches</b> it: its own direct issues and project-wide issues redistributed onto it. This is the same page count that drives the verdict, seen per page instead of per criterion. Component findings appear in the Failed on column of the results.</p>
 <input id="bypageSearch" class="search" placeholder="Filter pages by name\u2026" aria-label="Filter pages by name" style="margin-bottom:10px">
 <div id="bypageList"><p class="empty">Upload a CSV (and set your page list) to see failures per page.</p></div>
 </div></details>
@@ -1680,7 +1681,7 @@ function matchPages(pages,tokens){if(!tokens.length)return[];const set=new Set(t
  return pages.filter(p=>set.has(normName(p)));}
 // Tokens that don't correspond to any page — used to tell the user which pasted lines matched nothing.
 function missingTokens(pages,tokens){const set=new Set(pages.map(normName));return tokens.filter(t=>!set.has(t));}
-function renderComps(){const wrap=document.getElementById('comps');wrap.innerHTML='';
+function renderComps(){const wrap=document.getElementById('comps');if(!wrap)return;wrap.innerHTML='';
  if(!AGG.comps||!AGG.comps.length){wrap.innerHTML='<p class="empty">No components found yet.</p>';return;}
  const active=AGG.comps.filter(c=>(AGG.comp_sc[c]||new Set()).size>0);
  const skipped=AGG.comps.length-active.length;
@@ -1794,7 +1795,7 @@ function fixPlan(sc){const T=AGG.total;const D=[...(AGG.sc_pages&&AGG.sc_pages[s
  if(over50){const need=coverN-target;
   h+='<br><br><b>Step '+(step++)+' — bring the failing pages to '+target+'/'+T+' (≤50%):</b> fix this criterion on at least <b>'+need+'</b> of these '+D.length+' page(s):<div class="plist">'+D.map(esc).join(', ')+'</div>';
   const rd=AGG.sc_redist&&AGG.sc_redist[sc];
-  if(rd&&rd.size)h+='<br>'+rd.size+' of these page(s) come from project-wide issues mapped in section 2b; fixing one such issue clears every page it is mapped to.';}
+  if(rd&&rd.size)h+='<br>'+rd.size+' of these page(s) come from project-wide issues mapped in section 3; fixing one such issue clears every page it is mapped to.';}
  h+='<br><br>Clearing the step(s) above moves '+sc+' out of <b>Does Not Support</b>.';
  return h+'</div>';}
 function ruleGroups(sc){const inc=document.getElementById('incClosed').checked;const g={};
@@ -1810,7 +1811,7 @@ function summarize(s,maxWords){maxWords=maxWords||20;if(!s)return'';const t=s.tr
 function locClause(pages,comps){comps=comps||[];const parts=[];
  if(pages.length)parts.push('on the following page'+(pages.length>1?'s':'')+': '+pages.join('; '));
  if(comps.length)parts.push((pages.length?'and ':'')+'in the following shared component'+(comps.length>1?'s':'')+': '+comps.join('; '));
- if(!parts.length)return '(not mapped to any real page — map the project-wide issue in section 2b).';
+ if(!parts.length)return '(not mapped to any real page — map the project-wide issue in section 3).';
  return parts.join(', ')+'.';}
 function remarksParts(sc){const x=rowFor(sc);if(x.verdict!=='part'&&x.verdict!=='dns')return null;
  const dns=x.verdict==='dns';const acr=(VDATA.acrintro&&VDATA.acrintro[sc])||{};
@@ -2055,7 +2056,7 @@ function runErrorText(e){if(!e)return 'Could not load the Test Run.';
  if(e.code==='timeout'||e.code==='stalled')return 'axe Auditor took too long to answer. Try again in a moment.';
  if(e.code==='cancelled')return 'Loading was cancelled.';
  return e.message||'Could not load the Test Run.';}
-const NO_EXT_MSG='A11y Helper wasn’t found in this browser, or this copy of it can’t load Test Runs for the VPAT Suite yet. Install or update A11y Helper, reload this page and try again — or upload the Test Run’s CSV export below.';
+const NO_EXT_MSG='A11y Helper wasn’t found in this browser, or this copy of it doesn’t have the VPAT add-on. Install or update A11y Helper with the VPAT add-on, reload this page and try again — or upload the Test Run’s CSV export below.';
 function addRun(run){const name=(run.name||('Test Run '+String(run.runId||'').slice(0,8)))+' (Test Run)';
  const idx=FILES.findIndex(f=>f.runId===run.runId);if(idx>=0)FILES.splice(idx,1);// loading the same run again replaces it
  const comps=run.components||[],pages=(run.pages||[]).map(p=>String(p).trim()).filter(Boolean);
@@ -2082,6 +2083,8 @@ document.getElementById('runLoad').onclick=loadTestRun;
 document.getElementById('runUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadTestRun();}});
 document.getElementById('runCancel').onclick=()=>{if(!runJob)return;const id=runJob;window.postMessage({source:'vpat-suite',type:'cancel',id},location.origin);
  const job=RUN_BRIDGE.jobs[id];if(job){delete RUN_BRIDGE.jobs[id];const er=new Error('cancelled');er.code='cancelled';job.reject(er);}};
+if(!window.FROM_A11Y_HELPER){const pc=document.getElementById('panel-calc');if(pc){pc.removeAttribute('role');pc.removeAttribute('aria-labelledby');pc.removeAttribute('tabindex');}
+ const sub=document.getElementById('dqSub');if(sub)sub.textContent='Per-criterion conformance for axe Auditor based audits. 100% browser-based; nothing leaves your machine.';}
 // suite.html#calc?run=<url or id> / index.html?run=<url or id> pre-fills the field
 (()=>{try{const q=new URLSearchParams(location.search).get('run');if(q)document.getElementById('runUrl').value=q;}catch(e){}})();
 </script>
