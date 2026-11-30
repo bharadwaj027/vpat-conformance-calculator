@@ -8,8 +8,9 @@ Per-criterion VPAT conformance from an axe Auditor Test Run or CSV export. Part 
 Built on [Adithya's VPAT Conformance Calculator v6](https://adithyads007.github.io/vpat-conformance-calculator-v6/)
 (the first commit in this repo is v6 as published). In the suite its tab is **Adithya's repo Conformance calculator**.
 
-**Which tabs show:** opened from the link (or the suite link), only the Conformance Calculator shows. Opened from
-A11y Helper's **VPAT** add-on card, the Accuracy Checker and VPAT Changelog tabs (unchanged from v6) show too. The page
+**What shows where:** opened from the link (or the suite link), only the Conformance Calculator shows, with CSV upload.
+Opened from A11y Helper's **VPAT** add-on card, the Test Run loader and the Accuracy Checker and VPAT Changelog tabs
+(unchanged from v6) show too. The page
 tells the two apart by `location.ancestorOrigins`: inside A11y Helper an ancestor frame is a `chrome-extension://` page.
 
 **Sections:** 1. Load a Test Run or upload CSV(s) · 2. Set target, applicability & page count · 3. Project-wide /
@@ -38,7 +39,7 @@ Components are no longer used in the page count.
 
 ### Load a Test Run by URL
 
-Section 1 takes an axe Auditor Test Run URL (or its ID) as well as CSV uploads. It reads:
+Inside A11y Helper (VPAT add-on), section 1 takes an axe Auditor Test Run URL (or its ID) as well as CSV uploads. It reads:
 
 - the run's issues (axe Auditor's own CSV export), and
 - the run's **Components** and **Pages** lists, so components are recognised even when the export has no

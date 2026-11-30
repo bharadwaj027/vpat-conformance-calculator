@@ -37,7 +37,7 @@ a{color:var(--accent)}
 .dq-title p{margin:3px 0 0;font-size:13px;color:#c7d3e6}
 .dq-badge{margin-left:auto;flex:none;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:5px 10px;border-radius:20px;color:#e6edf7}
 /* ===== Tabs ===== */
-html.standalone .dq-tabs,html.standalone #panel-accuracy,html.standalone #panel-changelog{display:none!important}
+html.standalone .dq-tabs,html.standalone #panel-accuracy,html.standalone #panel-changelog,html.standalone .runload,html.standalone .ordiv,html.standalone .helper-only{display:none!important}
 .dq-tabs{background:var(--dq-navy2);border-bottom:1px solid #2a3a57}
 .dq-tabs .inner{max-width:1180px;margin:0 auto;padding:0 22px;display:flex;gap:4px;overflow-x:auto}
 .dq-tabs button{appearance:none;background:transparent;border:0;border-bottom:3px solid transparent;color:#c7d3e6;font:inherit;font-size:14px;font-weight:600;padding:14px 18px;cursor:pointer;white-space:nowrap;border-radius:0}
@@ -286,7 +286,7 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 }
 </style></head><body>
 <script>
-/* Accuracy Checker and VPAT Changelog are shown only when this page runs inside A11y Helper (its VPAT add-on frames the
+/* Accuracy Checker, VPAT Changelog and the Test Run loader are shown only when this page runs inside A11y Helper (its VPAT add-on frames the
    VPAT Tools Suite, so an ancestor frame is a chrome-extension:// page). Opened from the link, only the calculator shows. */
 (function(){var a=[];try{a=Array.prototype.slice.call((location.ancestorOrigins)||[]);}catch(e){}
  window.FROM_A11Y_HELPER=a.some(function(o){return /^chrome-extension:\/\//.test(o);});
@@ -310,14 +310,14 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
   <!-- ============ 1 · CONFORMANCE CALCULATOR (v6, unchanged logic) ============ -->
   <section id="panel-calc" class="panel active" role="tabpanel" aria-labelledby="tab-calc" tabindex="0">
     <div class="wrap">
-<p class="lead">Load an axe Auditor <b>Test Run</b> by its URL (or upload CSV exports) and read per-criterion conformance. Several runs or files combine cumulatively across platforms. <b>v7</b>: shared components are no longer mapped to pages and do not count toward the page share; only pages that fail a criterion directly do. Nothing is stored in this browser, so each VPAT starts completely clean.</p>
+<p class="lead" id="calcLead">Load an axe Auditor <b>Test Run</b> by its URL (or upload CSV exports) and read per-criterion conformance. Several runs or files combine cumulatively across platforms. <b>v7</b>: shared components are no longer mapped to pages and do not count toward the page share; only pages that fail a criterion directly do. Nothing is stored in this browser, so each VPAT starts completely clean.</p>
 <div class="callout" style="margin:0 0 14px"><b style="color:var(--accent)">How the verdict is decided</b><br><span style="font-size:13px;color:var(--mut)"><b>Does Not Support</b> if a <b>blocker</b> issue is present (on a page or a component), <b>or</b> the criterion fails on <b>more than 50%</b> of in-scope pages. If it fails on <b>50% of pages or fewer</b> (with no blocker), it is <b>Partially Supports</b>. No findings is <b>Supports</b>. <b>Components are not used in the page share</b>: a component finding still makes the criterion at least Partially Supports, but it never adds pages to the count.</span></div>
 
 <details class="help"><summary>How to use this tool</summary>
 <ol>
 <li><b>Pick your WCAG target</b> (version + level) below. This defines the full set of success criteria your VPAT covers, so the tool can count Supports and Not Applicable, not just failures.</li>
 <li><b>Set the true page count.</b> Pages with zero issues never appear in the CSV, so by default the denominator only counts pages that have findings &mdash; which inflates Coverage %. Enter <b>Total pages in scope</b>, paste the <b>full page list</b>, or use <b>Add pages manually</b> for individual zero-issue pages, so percentages use the real denominator and those pages are selectable in every mapping list.</li>
-<li><b>Load the Test Run</b>: paste its axe Auditor URL (or ID) and press <b>Load Test Run</b>. This needs the <b>A11y Helper</b> extension in this browser and your axe Auditor sign-in; it reads the run's issues and its full page list, so pages with zero issues are counted too. Or <b>upload one or more CSV exports</b> instead. Runs and files from different platforms (web, iOS, Android&hellip;) are merged cumulatively: a page that fails a criterion on <i>any</i> platform is counted as failing.</li>
+<li class="helper-only"><b>Load the Test Run</b>: paste its axe Auditor URL (or ID) and press <b>Load Test Run</b>. This needs the <b>A11y Helper</b> extension in this browser and your axe Auditor sign-in; it reads the run's issues and its full page list, so pages with zero issues are counted too. Or <b>upload one or more CSV exports</b> instead. Runs and files from different platforms (web, iOS, Android&hellip;) are merged cumulatively: a page that fails a criterion on <i>any</i> platform is counted as failing.</li>
 <li><b>Handle project-wide pages</b> (optional). If your audit logs application-wide issues on a dedicated <b>project-wide / app-wide page</b>, mark it in section 3. It is dropped from the page count, and you map each of its issues to the real pages where they reproduce (or <b>All pages</b>). Those issues then count as <b>direct page failures</b> on the mapped pages, just like any other page failure.</li>
 <li><b>Read the conformance table.</b> Each criterion shows <b>Pages failing %</b> = the pages where it fails directly (including project-wide issues mapped in section 3) out of in-scope pages. The rule: <b>Does Not Support</b> if a <b>blocker</b> is present anywhere, <b>or</b> it fails on <b>more than 50%</b> of in-scope pages. 50% or fewer, with findings, is <b>Partially Supports</b>; nothing found is <b>Supports</b>. Components never add to the page count.</li>
 <li><b>Override a verdict</b> in the last column when needed: <b>Not Applicable</b> where a criterion does not apply, and (for WCAG AAA criteria only, per ITI rules) <b>Not Evaluated</b> or <b>Supports</b>. AAA criteria with no findings default to Not Evaluated.</li>
@@ -327,7 +327,7 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 </details>
 
 <div class="sectctl"><button type="button" id="collapseAll">Collapse all</button><button type="button" id="expandAll">Expand all</button></div>
-<details class="sect" open><summary><h2>1. Load a Test Run or upload CSV(s)</h2></summary>
+<details class="sect" open><summary><h2 id="sect1">1. Load a Test Run or upload CSV(s)</h2></summary>
 <div class="sbody">
 <div class="runload">
  <label for="runUrl" class="runlbl">Load from an axe Auditor Test Run</label>
@@ -2084,6 +2084,8 @@ document.getElementById('runUrl').addEventListener('keydown',e=>{if(e.key==='Ent
 document.getElementById('runCancel').onclick=()=>{if(!runJob)return;const id=runJob;window.postMessage({source:'vpat-suite',type:'cancel',id},location.origin);
  const job=RUN_BRIDGE.jobs[id];if(job){delete RUN_BRIDGE.jobs[id];const er=new Error('cancelled');er.code='cancelled';job.reject(er);}};
 if(!window.FROM_A11Y_HELPER){const pc=document.getElementById('panel-calc');if(pc){pc.removeAttribute('role');pc.removeAttribute('aria-labelledby');pc.removeAttribute('tabindex');}
+ const h1=document.getElementById('sect1');if(h1)h1.textContent='1. Upload audit CSV(s)';
+ const lead=document.getElementById('calcLead');if(lead)lead.innerHTML='Upload axe Auditor CSV exports and read per-criterion conformance. Several files combine cumulatively across platforms. Shared components are not mapped to pages and do not count toward the page share; only pages that fail a criterion directly do. Nothing is stored in this browser, so each VPAT starts completely clean.';
  const sub=document.getElementById('dqSub');if(sub)sub.textContent='Per-criterion conformance for axe Auditor based audits. 100% browser-based; nothing leaves your machine.';}
 // suite.html#calc?run=<url or id> / index.html?run=<url or id> pre-fills the field
 (()=>{try{const q=new URLSearchParams(location.search).get('run');if(q)document.getElementById('runUrl').value=q;}catch(e){}})();
