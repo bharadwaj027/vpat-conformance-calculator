@@ -150,6 +150,16 @@ ins{background:#dcf5e3;text-decoration:none}
 .drop{border:2px dashed var(--bd2);border-radius:12px;background:var(--card);padding:28px 20px;text-align:center;cursor:pointer;transition:.15s}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--accentbg)}
 .drop b{color:var(--accent)}.drop p{margin:6px 0 0;color:var(--mut);font-size:13px}
+.runload{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.runlbl{display:block;font-weight:600;margin:0 0 8px;color:var(--tx)}
+.runrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.runrow input{flex:1;min-width:0;width:100%;max-width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);color:var(--tx)}
+@media (min-width:560px){.runrow input{width:auto;min-width:260px}}
+.runrow button[hidden]{display:none}
+.status-msg.ok{display:block;background:var(--okbg);color:var(--ok);border:1px solid #b9dfc8}
+.ordiv{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:4px 0 12px}
+.ordiv::before,.ordiv::after{content:"";flex:1;border-top:1px solid var(--bd)}
+.file .tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--accentbg);color:var(--accent)}
 .files{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .file{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:13px}
 .file .nm{font-weight:600}.file .meta{color:var(--mut)}
@@ -279,7 +289,7 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
   <div class="inner">
     <div class="dq-mark" aria-hidden="true"><div class="logo">dq</div><div class="word">deque<small>Accessibility</small></div></div>
     <div class="dq-title"><h1>VPAT Verifier &amp; Conformance Suite</h1><p>Conformance calculation, VPAT accuracy checking and change logs for axe Auditor based audits. 100% browser-based; nothing leaves your machine.</p></div>
-    <span class="dq-badge">v6 · Internal QA tool</span>
+    <span class="dq-badge">v7 · Internal QA tool</span>
   </div>
 </header>
 <nav class="dq-tabs" aria-label="Tools">
@@ -293,26 +303,33 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
   <!-- ============ 1 · CONFORMANCE CALCULATOR (v6, unchanged logic) ============ -->
   <section id="panel-calc" class="panel active" role="tabpanel" aria-labelledby="tab-calc" tabindex="0">
     <div class="wrap">
-<p class="lead">Upload axe Auditor CSV exports, map shared components to the pages they appear on, and read per-criterion conformance. Multiple files combine cumulatively across platforms. <b>v6</b>: union-based Coverage % formula, per-criterion failing pages / components viewer, failures-by-page view, and zero persistence: nothing is stored in this browser, so each VPAT starts completely clean.</p>
-<div class="callout" style="margin:0 0 14px"><b style="color:var(--accent)">How the verdict is decided</b><br><span style="font-size:13px;color:var(--mut)">Every failing component is mapped to its pages and those pages are added to coverage (union with the pages that fail directly). A criterion is <b>Does Not Support</b> if a <b>blocker</b> is present anywhere, OR that page union covers <b>more than 50%</b> of in-scope pages. Otherwise, any finding caps at <b>Partially Supports</b>. No component severity/criticality is used in the math — every failing component contributes its full mapped pages.</span><br><a href="https://adithyads007.github.io/Coverage-Conformance-VPAT" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;color:var(--accent);font-weight:600;font-size:13px;text-decoration:none">View the full formula &amp; guide →</a></div>
+<p class="lead">Load an axe Auditor <b>Test Run</b> by its URL (or upload CSV exports) and read per-criterion conformance. Several runs or files combine cumulatively across platforms. <b>v7</b>: shared components are no longer mapped to pages and do not count toward the page share; only pages that fail a criterion directly do. Nothing is stored in this browser, so each VPAT starts completely clean.</p>
+<div class="callout" style="margin:0 0 14px"><b style="color:var(--accent)">How the verdict is decided</b><br><span style="font-size:13px;color:var(--mut)"><b>Does Not Support</b> if a <b>blocker</b> issue is present (on a page or a component), <b>or</b> the criterion fails on <b>more than 50%</b> of in-scope pages. If it fails on <b>50% of pages or fewer</b> (with no blocker), it is <b>Partially Supports</b>. No findings is <b>Supports</b>. <b>Components are not used in the page share</b>: a component finding still makes the criterion at least Partially Supports, but it never adds pages to the count.</span></div>
 
 <details class="help"><summary>How to use this tool</summary>
 <ol>
 <li><b>Pick your WCAG target</b> (version + level) below. This defines the full set of success criteria your VPAT covers, so the tool can count Supports and Not Applicable, not just failures.</li>
 <li><b>Set the true page count.</b> Pages with zero issues never appear in the CSV, so by default the denominator only counts pages that have findings &mdash; which inflates Coverage %. Enter <b>Total pages in scope</b>, paste the <b>full page list</b>, or use <b>Add pages manually</b> for individual zero-issue pages, so percentages use the real denominator and those pages are selectable in every mapping list.</li>
-<li><b>Upload one or more CSV exports</b> from axe Auditor. Drag them onto the box or click to browse. Add files from different platforms (web, iOS, Android&hellip;) &mdash; they are merged cumulatively: a page that fails a criterion on <i>any</i> platform is counted as failing.</li>
-<li><b>Map each shared component to its pages</b> (do this first &mdash; it decides the verdict). For every component the audit found (header, footer, nav, widgets&hellip;), click <b>Global (all pages)</b> or tick the exact pages it sits on. Every failing component's mapped pages are <b>unioned into Coverage %</b>, so an unmapped or under-mapped component silently <b>undercounts</b> coverage and can hide a Does Not Support verdict that should have fired.</li>
-<li><b>Handle project-wide pages</b> (optional). If your audit logs application-wide issues on a dedicated <b>project-wide / app-wide page</b>, mark it in section 2b. It is dropped from the page count, and you map each of its issues to the real pages where they reproduce (or <b>All pages</b>). Those issues then count as <b>direct page failures</b> on the mapped pages &mdash; adding to Coverage just like any other page failure.</li>
-<li><b>Read the conformance table.</b> Each criterion shows <b>Coverage %</b> = the union of directly-failing pages and every failing component’s mapped pages. The rule: <b>Does Not Support</b> if a <b>blocker</b> is present anywhere, <b>or</b> that page union covers <b>more than 50%</b> of in-scope pages. Everything else with findings is <b>Partially Supports</b>; nothing found is <b>Supports</b>. Component severity is <b>not</b> used — every failing component adds its full mapped pages. Because components are unioned into coverage, mapping each component to its real pages (section 2) directly affects the verdict.</li>
+<li><b>Load the Test Run</b>: paste its axe Auditor URL (or ID) and press <b>Load Test Run</b>. This needs the <b>A11y Helper</b> extension in this browser and your axe Auditor sign-in; it reads the run's issues and its full page list, so pages with zero issues are counted too. Or <b>upload one or more CSV exports</b> instead. Runs and files from different platforms (web, iOS, Android&hellip;) are merged cumulatively: a page that fails a criterion on <i>any</i> platform is counted as failing.</li>
+<li><b>Review components</b> (section 2). Components are listed with the criteria they fail. They are <b>not</b> mapped to pages and do not count toward the page share; a component finding makes the criterion at least Partially Supports, and a component blocker makes it Does Not Support.</li>
+<li><b>Handle project-wide pages</b> (optional). If your audit logs application-wide issues on a dedicated <b>project-wide / app-wide page</b>, mark it in section 2b. It is dropped from the page count, and you map each of its issues to the real pages where they reproduce (or <b>All pages</b>). Those issues then count as <b>direct page failures</b> on the mapped pages, just like any other page failure.</li>
+<li><b>Read the conformance table.</b> Each criterion shows <b>Pages failing %</b> = the pages where it fails directly (including project-wide issues mapped in 2b) out of in-scope pages. The rule: <b>Does Not Support</b> if a <b>blocker</b> is present anywhere, <b>or</b> it fails on <b>more than 50%</b> of in-scope pages. 50% or fewer, with findings, is <b>Partially Supports</b>; nothing found is <b>Supports</b>. Components never add to the page count.</li>
 <li><b>Override a verdict</b> in the last column when needed: <b>Not Applicable</b> where a criterion does not apply, and (for WCAG AAA criteria only, per ITI rules) <b>Not Evaluated</b> or <b>Supports</b>. AAA criteria with no findings default to Not Evaluated.</li>
-<li><b>Draft remarks.</b> On any Partially Supports / Does Not Support row, click <b>Remarks</b> to generate ITI-style "Remarks &amp; Explanations" text listing the affected components and pages &mdash; edit it before pasting into your ACR.</li>
+<li><b>Draft remarks.</b> On any Partially Supports / Does Not Support row, click <b>Remarks</b> to generate ITI-style "Remarks &amp; Explanations" text listing the affected pages and shared components &mdash; edit it before pasting into your ACR.</li>
 <li><b>Export CSV</b> to drop the results straight into your VPAT. Nothing is stored in this browser \u2014 refreshing the page or clicking <b>Start new VPAT</b> gives a completely clean slate, so one VPAT's data never leaks into the next. Export your CSV before closing the tab.</li>
 </ol>
 </details>
 
 <div class="sectctl"><button type="button" id="collapseAll">Collapse all</button><button type="button" id="expandAll">Expand all</button></div>
-<details class="sect" open><summary><h2>1. Upload audit CSV(s)</h2></summary>
+<details class="sect" open><summary><h2>1. Load a Test Run or upload CSV(s)</h2></summary>
 <div class="sbody">
+<div class="runload">
+ <label for="runUrl" class="runlbl">Load from an axe Auditor Test Run</label>
+ <div class="runrow"><input id="runUrl" type="text" autocomplete="off" spellcheck="false" placeholder="Test Run URL or ID, e.g. https://axeauditor.dequecloud.com/test-run/&hellip;/issues" aria-describedby="runHelp"><button type="button" class="btn" id="runLoad">Load Test Run</button><button type="button" id="runCancel" hidden>Cancel</button></div>
+ <p class="note" id="runHelp" style="margin:6px 0 0">Reads the run's issues and its full page list straight from axe Auditor with this browser's Auditor sign-in, through the <b>A11y Helper</b> extension (the same reader as its QA Tool). Load several runs (for example Desktop and Mobile) to combine them, as with several CSVs.</p>
+ <div role="status" aria-live="polite"><div id="runStatus" class="status-msg"></div></div>
+</div>
+<p class="ordiv"><span>or upload CSV exports</span></p>
 <div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload CSV files. Click, or press Enter, to choose files, or drag and drop them here."><b>Click to choose</b> or drag &amp; drop CSV files here<p>axe Auditor exports &middot; multiple files allowed</p>
 <input type="file" id="file" accept=".csv,text/csv" multiple style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0" aria-hidden="true" tabindex="-1"></div>
 <div class="files" id="files"></div>
@@ -369,9 +386,9 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 </div>
 
 </div></details>
-<details class="sect" open><summary><h2>2. Map components to pages</h2></summary>
+<details class="sect" open><summary><h2>2. Components (not counted toward the page share)</h2></summary>
 <div class="sbody">
-<div id="comps"><p class="empty">Upload a CSV to list its components.</p></div>
+<div id="comps"><p class="empty">Load a Test Run or upload a CSV to list its components.</p></div>
 
 </div></details>
 <details class="sect" open><summary><h2>2b. Project-wide / app-wide pages</h2></summary>
@@ -385,22 +402,22 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
 </div></details>
 <details class="sect" open><summary><h2>3. Conformance results</h2></summary>
 <div class="sbody">
-<div class="toolbar" style="margin:0 0 12px"><label style="font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px">Filter by page:&nbsp;<select id="pageFilter" aria-label="Show only criteria failing on a chosen page" style="font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);max-width:240px"><option value="">All pages</option></select></label><span class="sp"></span><button onclick="exportCSV()">Export CSV</button><button onclick="resetMap()">Reset mapping</button><button onclick="newVpat()">Start new VPAT</button></div>
+<div class="toolbar" style="margin:0 0 12px"><label style="font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px">Filter by page:&nbsp;<select id="pageFilter" aria-label="Show only criteria failing on a chosen page" style="font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);max-width:240px"><option value="">All pages</option></select></label><span class="sp"></span><button onclick="exportCSV()">Export CSV</button><button onclick="resetMap()">Reset project-wide &amp; overrides</button><button onclick="newVpat()">Start new VPAT</button></div>
 <div id="pfBanner"></div>
 <details class="lsec" open><summary><h3>Level A</h3></summary>
-<div style="overflow-x:auto"><table><thead><tr><th scope="col">SC</th><th scope="col">Criterion</th><th scope="col">Direct pages</th><th scope="col">Coverage %</th><th scope="col">Conformance</th><th scope="col">Failed on</th><th scope="col">Override</th></tr></thead>
+<div style="overflow-x:auto"><table><thead><tr><th scope="col">SC</th><th scope="col">Criterion</th><th scope="col">Pages failing</th><th scope="col">Pages failing %</th><th scope="col">Conformance</th><th scope="col">Failed on</th><th scope="col">Override</th></tr></thead>
 <tbody id="rows-a"><tr><td colspan="7" class="empty">Choose a target and upload a CSV.</td></tr></tbody></table></div></details>
 <details class="lsec" open><summary><h3>Level AA</h3></summary>
-<div style="overflow-x:auto"><table><thead><tr><th scope="col">SC</th><th scope="col">Criterion</th><th scope="col">Direct pages</th><th scope="col">Coverage %</th><th scope="col">Conformance</th><th scope="col">Failed on</th><th scope="col">Override</th></tr></thead>
+<div style="overflow-x:auto"><table><thead><tr><th scope="col">SC</th><th scope="col">Criterion</th><th scope="col">Pages failing</th><th scope="col">Pages failing %</th><th scope="col">Conformance</th><th scope="col">Failed on</th><th scope="col">Override</th></tr></thead>
 <tbody id="rows-aa"></tbody></table></div></details>
 <details class="lsec" id="aaaDetails" open style="display:none"><summary><h3 id="aaaHeading">Level AAA</h3></summary>
-<div id="aaaWrap" style="overflow-x:auto"><table><thead><tr><th scope="col">SC</th><th scope="col">Criterion</th><th scope="col">Direct pages</th><th scope="col">Coverage %</th><th scope="col">Conformance</th><th scope="col">Failed on</th><th scope="col">Override</th></tr></thead>
+<div id="aaaWrap" style="overflow-x:auto"><table><thead><tr><th scope="col">SC</th><th scope="col">Criterion</th><th scope="col">Pages failing</th><th scope="col">Pages failing %</th><th scope="col">Conformance</th><th scope="col">Failed on</th><th scope="col">Override</th></tr></thead>
 <tbody id="rows-aaa"></tbody></table></div></details>
-<p class="note"><b>How the verdict is decided.</b> <b>Does Not Support</b> if (1) a <b>blocker</b> issue is present anywhere, <b>or</b> (2) the <b>union of directly-failing pages and every failing component’s mapped pages</b> covers <b>more than 50%</b> of in-scope pages. <b>Coverage %</b> here is that page union. Component severity/criticality is <b>not</b> used: every failing component contributes its full mapped pages, and a union at or below 50% (with no blocker) keeps the criterion at <b>Partially Supports</b>. For pages + components we take the page union, deduped. No findings is <b>Supports</b>. Project-wide pages are excluded from the count; their issues redistribute to mapped pages as direct failures. Rows marked Not Applicable by the platform/content defaults above can still be overridden per row.</p>
+<p class="note"><b>How the verdict is decided.</b> <b>Does Not Support</b> if (1) a <b>blocker</b> issue is present anywhere (on a page or a component), <b>or</b> (2) the criterion fails directly on <b>more than 50%</b> of in-scope pages. With findings on <b>50% of pages or fewer</b> and no blocker it is <b>Partially Supports</b>; no findings is <b>Supports</b>. <b>Pages failing %</b> counts only pages that fail directly (project-wide issues count on the pages they are mapped to in 2b). Components are <b>not</b> mapped to pages and never add to that count, but a component finding keeps a criterion from Supports. Project-wide pages are excluded from the page count. Rows marked Not Applicable by the platform/content defaults above can still be overridden per row.</p>
 </div></details>
 <details class="sect" open><summary><h2>4. Failures by page</h2></summary>
 <div class="sbody">
-<p class="note" style="margin:0 0 10px">A page-by-page view of the results. Each page lists every failure that <b>reaches</b> it: its own direct issues, issues via the shared components mapped to it, and project-wide issues redistributed onto it. This is the same coverage picture that drives the verdict, seen per page instead of per criterion.</p>
+<p class="note" style="margin:0 0 10px">A page-by-page view of the results. Each page lists every failure that <b>reaches</b> it: its own direct issues and project-wide issues redistributed onto it. This is the same page count that drives the verdict, seen per page instead of per criterion. Component findings are listed in section 2.</p>
 <input id="bypageSearch" class="search" placeholder="Filter pages by name\u2026" aria-label="Filter pages by name" style="margin-bottom:10px">
 <div id="bypageList"><p class="empty">Upload a CSV (and set your page list) to see failures per page.</p></div>
 </div></details>
@@ -487,7 +504,7 @@ details.pgrow>summary:focus-visible{outline:2px solid var(--accent);outline-offs
   </section>
 
 </main>
-<footer><b>Deque</b> · VPAT Verifier &amp; Conformance Suite · Internal quality tool · Conformance Calculator v6 · <a href="https://adithyads007.github.io/Coverage-Conformance-VPAT">Coverage % formula guide</a></footer>
+<footer><b>Deque</b> · VPAT Verifier &amp; Conformance Suite · Internal quality tool · Conformance Calculator v7 (pages-only rule, Test Run loading) · based on <a href="https://adithyads007.github.io/vpat-conformance-calculator-v6/">Adithya's Conformance Calculator v6</a></footer>
 <script>
 /* =================================================================
    REFERENCE DATA
@@ -1566,7 +1583,10 @@ function scCmp(a,b){const A=a.split('.').map(Number),B=b.split('.').map(Number);
 // "user agent"); the Rule ID prefix is kept as a fallback for exports without that column.
 function isUA(r){return /^user[-\s]?agent$/i.test((r.itype||'').trim())||/^\s*user[-\s]?agent/i.test(r.rule||'');}
 
-function ingest(name,text){const rows=parseCSV(text);if(!rows.length)return;const H=rows[0];
+// meta (Test Run loads only): { runId, components:[names], unitPages:[names] } from the run's overview. components marks
+// Test Units as components when the CSV has no Unit Type column; unitPages adds the run's zero-issue pages to the page universe.
+function ingest(name,text,meta){const rows=parseCSV(text);if(!rows.length){if(meta)FILES.push(Object.assign({name,rows:[]},meta));return;}const H=rows[0];
+ const compNames=new Set((meta&&meta.components)||[]);
  const ci={unit:fcol(H,['Unit Type','Unit','Test Unit Type']),test:fcol(H,['Test Unit','Test Unit Name','Page Name','Screen Name','Page/Screen']),sc:fcol(H,['Success Criteria','Success Criterion','SC','WCAG','WCAG SC','WCAG Criteria','Criteria']),status:fcol(H,['Issue Status','Status','State']),impact:fcol(H,['Impact','Severity','Priority']),platform:fcol(H,['Platform','Platform / Asset Type','Asset Type']),
   itype:fcol(H,['Issue Type','IssueType','Issue type','Type of Issue','Issue Category','Type']),
   url:fcol(H,['Issue URL','Issue Url','Issue Link','URL','Url','Link','Permalink']),
@@ -1574,14 +1594,14 @@ function ingest(name,text){const rows=parseCSV(text);if(!rows.length)return;cons
   rule:fcol(H,['Rule ID','RuleID','Rule Id','Rule']),
   desc:fcol(H,['Issue Description','Description','Issue','Summary','Title','Issue Summary','Test Name','Rule','Name'])};
  const out=[],seen={};for(let r=1;r<rows.length;r++){const row=rows[r];if(row.every(c=>!String(c).trim()))continue;
-  const unit=(ci.unit>=0?row[ci.unit]||'':'Page').trim(),test=(ci.test>=0?row[ci.test]||'':'').trim(),scs=normSC(ci.sc>=0?row[ci.sc]:''),status=(ci.status>=0?row[ci.status]||'':'').trim(),impact=(ci.impact>=0?row[ci.impact]||'':'').trim(),platform=(ci.platform>=0?row[ci.platform]||'':'').trim(),itype=(ci.itype>=0?row[ci.itype]||'':'').trim();
+  const test0=(ci.test>=0?row[ci.test]||'':'').trim();const unit=(ci.unit>=0&&String(row[ci.unit]||'').trim()?row[ci.unit]:(compNames.has(test0)?'Component':'Page')).trim(),test=(ci.test>=0?row[ci.test]||'':'').trim(),scs=normSC(ci.sc>=0?row[ci.sc]:''),status=(ci.status>=0?row[ci.status]||'':'').trim(),impact=(ci.impact>=0?row[ci.impact]||'':'').trim(),platform=(ci.platform>=0?row[ci.platform]||'':'').trim(),itype=(ci.itype>=0?row[ci.itype]||'':'').trim();
   const url=(ci.url>=0?row[ci.url]||'':'').trim();
   let id=(ci.id>=0?row[ci.id]||'':'').trim(),desc=(ci.desc>=0?row[ci.desc]||'':'').trim(),rule=(ci.rule>=0?row[ci.rule]||'':'').trim();
   if(!id){let base='auto:'+test+'|'+scs.join(',')+'|'+impact+'|'+desc;if(seen[base]!=null){seen[base]++;base+='#'+seen[base];}else seen[base]=0;id=base;}
   out.push({unit,test,scs,status,impact,platform,itype,url,id,desc,rule});}
  if(ci.sc<0)alert('"'+name+'": no Success Criteria column recognized. Detected columns: '+H.join(', ')+'. No issues will be counted from this file — rename the column or tell me the header.');
  else if(rows.length>1&&!out.length)alert('"'+name+'": '+(rows.length-1)+' row(s) read but none had a usable Success Criteria and Test Unit. Check the column names.');
- FILES.push({name,rows:out});}
+ FILES.push(Object.assign({name,rows:out},meta||{}));}
 
 function aggregate(){const inc=document.getElementById('incClosed').checked;
  const allPages=new Set(),pages=new Set(),comps=new Set(),sc_pages={},sc_pageblk={},comp_sc={},comp_crit={},comp_blk={},pw_issues={},sc_urls={};
@@ -1604,6 +1624,9 @@ function aggregate(){const inc=document.getElementById('incClosed').checked;
  const listEl=document.getElementById('pageList'),numEl=document.getElementById('totPages');
  const listPages=(listEl?listEl.value:'').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean).filter(p=>!PW.has(p));
  const manual=[...EXTRA].filter(p=>!PW.has(p));
+ // A loaded Test Run lists every page it audited, including pages with zero issues: they belong in the denominator. A zero-issue
+ // page whose name looks project-wide is a container, not a screen, so it is left out.
+ FILES.forEach(f=>(f.unitPages||[]).forEach(p=>{if(!PW.has(p)&&!(isPWName(p)&&!allPages.has(p)))manual.push(p);}));
  const rawNum=parseInt(numEl?numEl.value:'',10);
  // A manually-entered total is assumed to count every audited page, including any project-wide
  // container(s) that showed up in the CSV. Those are not real screens, so subtract them before
@@ -1640,7 +1663,7 @@ function addManualPage(){const el=document.getElementById('addPageName');const v
  EXTRA.add(v);el.value='';el.focus();refresh();}
 function refresh(){aggregate();renderFiles();renderExtra();renderPW();renderComps();compute();}
 function renderFiles(){const w=document.getElementById('files');w.innerHTML='';FILES.forEach((f,i)=>{const d=document.createElement('div');d.className='file';
- d.innerHTML='<span class="nm">'+esc(f.name)+'</span><span class="meta">'+f.rows.length+' issues</span><button class="rm" data-i="'+i+'" aria-label="Remove '+esc(f.name)+'">&times;</button>';
+ d.innerHTML='<span class="nm">'+esc(f.name)+'</span>'+(f.runId?'<span class="tag">Test Run</span>':'')+'<span class="meta">'+f.rows.length+' issues'+(f.unitPages&&f.unitPages.length?' · '+f.unitPages.length+' pages':'')+'</span><button class="rm" data-i="'+i+'" aria-label="Remove '+esc(f.name)+'">&times;</button>';
  d.querySelector('.rm').onclick=()=>{FILES.splice(i,1);refresh();};w.appendChild(d);});}
 function enc(s){return btoa(unescape(encodeURIComponent(s))).replace(/=/g,'');}
 // Normalize a page name / token for comparison: collapse whitespace, drop a trailing period (list copies
@@ -1659,24 +1682,17 @@ function matchPages(pages,tokens){if(!tokens.length)return[];const set=new Set(t
 function missingTokens(pages,tokens){const set=new Set(pages.map(normName));return tokens.filter(t=>!set.has(t));}
 function renderComps(){const wrap=document.getElementById('comps');wrap.innerHTML='';
  if(!AGG.comps||!AGG.comps.length){wrap.innerHTML='<p class="empty">No components found yet.</p>';return;}
- // Only components with at least one in-scope (non-excluded) issue need mapping; closed-only components have nothing to map.
  const active=AGG.comps.filter(c=>(AGG.comp_sc[c]||new Set()).size>0);
  const skipped=AGG.comps.length-active.length;
- if(skipped>0){const n=document.createElement('p');n.className='note';n.textContent=skipped+' component'+(skipped!=1?'s':'')+' hidden — all their issues are Closed (excluded), so there is nothing to map.';wrap.appendChild(n);}
+ const intro=document.createElement('p');intro.className='note';intro.style.margin='0 0 10px';
+ intro.innerHTML='Components are <b>not mapped to pages</b> and <b>do not count toward the page share</b>. Every criterion a component fails is still a finding: it is at least <b>Partially Supports</b>, and a <b>blocker</b> on a component makes it <b>Does Not Support</b>. Remarks name them as shared components.';
+ wrap.appendChild(intro);
+ if(skipped>0){const n=document.createElement('p');n.className='note';n.textContent=skipped+' component'+(skipped!=1?'s':'')+' hidden — all their issues are Closed (excluded).';wrap.appendChild(n);}
  if(!active.length){const e=document.createElement('p');e.className='empty';e.textContent='No components with in-scope issues.';wrap.appendChild(e);return;}
- const K=AGG.pages.length;
- active.forEach(c=>{if(!MAP[c])MAP[c]=new Set();const scs=[...(AGG.comp_sc[c]||[])].sort();const isG=K>0&&MAP[c].size===K;
+ active.forEach(c=>{const scs=[...(AGG.comp_sc[c]||[])].sort(scCmp);const blk=AGG.comp_blk[c]||new Set(),crit=AGG.comp_crit[c]||new Set();
   const card=document.createElement('div');card.className='comp';
-  card.innerHTML='<div class="comp-head"><span class="comp-name">'+esc(c)+'</span><span class="chips">'+scs.map(s=>'<span class="chip">'+s+'</span>').join('')+'</span><span class="cnt" id="cnt-'+enc(c)+'">'+MAP[c].size+' / '+K+' pages</span></div><div class="btns"><button class="g '+(isG?'on':'')+'">Global (all '+K+')</button><button class="clr">Clear</button></div><div class="searchrow"><textarea class="search" rows="2" aria-label="Filter pages for component '+esc(c)+'" placeholder="Filter, or paste one page per line to select…"></textarea><button class="selbtn" type="button">Select matches</button></div><div class="matchhint" aria-live="polite"></div><div class="pglist"></div>';
-  wrap.appendChild(card);
-  card.querySelector('.g').onclick=()=>{MAP[c]=(MAP[c].size===K)?new Set():new Set(AGG.pages);saveMap();renderComps();compute();};
-  card.querySelector('.clr').onclick=()=>{MAP[c]=new Set();saveMap();renderComps();compute();};
-  const box=card.querySelector('.pglist');
-  const shown=raw=>{const t=parseTokens(raw);return t.length>1?matchPages(AGG.pages,t):AGG.pages.filter(p=>p.toLowerCase().includes((raw||'').trim().toLowerCase()));};
-  const draw=raw=>{box.innerHTML='';shown(raw).forEach(p=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox" '+(MAP[c].has(p)?'checked':'')+'> '+esc(p);l.querySelector('input').onchange=e=>{e.target.checked?MAP[c].add(p):MAP[c].delete(p);saveMap();document.getElementById('cnt-'+enc(c)).textContent=MAP[c].size+' / '+K+' pages';compute();};box.appendChild(l);});};
-  const srch=card.querySelector('.search'),hint=card.querySelector('.matchhint');
-  draw('');srch.oninput=e=>draw(e.target.value);
-  card.querySelector('.selbtn').onclick=()=>{const raw=srch.value,toks=parseTokens(raw),m=shown(raw);m.forEach(p=>MAP[c].add(p));saveMap();document.getElementById('cnt-'+enc(c)).textContent=MAP[c].size+' / '+K+' pages';let msg=m.length?('\u2713 selected '+m.length+' matching page'+(m.length!=1?'s':'')):'No pages matched — check spelling or paste exact page names.';if(toks.length>1){const miss=missingTokens(AGG.pages,toks);if(miss.length)msg+=' \u00b7 '+miss.length+' not found: '+miss.slice(0,4).map(x=>'\u201c'+x+'\u201d').join(', ')+(miss.length>4?'\u2026':'');}hint.textContent=msg;compute();draw(raw);};});}
+  card.innerHTML='<div class="comp-head"><span class="comp-name">'+esc(c)+'</span><span class="chips">'+scs.map(s=>{const b=blk.has(s),k=crit.has(s);return '<span class="chip"'+((b||k)?' style="background:var(--dnsbg);color:var(--dns)"':'')+' title="'+esc((NAMES[s]||'')+(b?' (blocker)':k?' (critical)':''))+'">'+(b?'⛔ ':k?'⚠ ':'')+s+'</span>';}).join('')+'</span><span class="cnt">'+scs.length+' criteri'+(scs.length!=1?'a':'on')+'</span></div>';
+  wrap.appendChild(card);});}
 
 function renderPW(){const wrap=document.getElementById('pwpages');wrap.innerHTML='';
  const all=AGG.allPages||[];
@@ -1726,14 +1742,13 @@ function rowFor(sc){const direct=new Set(AGG.sc_pages&&AGG.sc_pages[sc]||[]);
  const blk=comps.filter(c=>(AGG.comp_blk&&AGG.comp_blk[c]||new Set()).has(sc));
  const pageBlk=!!(AGG.sc_pageblk&&AGG.sc_pageblk[sc]&&AGG.sc_pageblk[sc].size);
  const blockerAnywhere=pageBlk||blk.length>0;
- const uniP=new Set(AGG.pages||[]);
- const cover=new Set(direct);// coverage = union of directly-failing pages and EVERY failing component's mapped pages (no criticality); only pages in the current in-scope universe count, so coverage can never exceed 100%
- comps.forEach(c=>{const cp=MAP[c]||new Set();cp.forEach(p=>{if(uniP.has(p))cover.add(p);});});
- const coverN=cover.size;
- const hasFind=direct.size>0||comps.length>0;
- const pctDP=AGG.total?Math.round(direct.size/AGG.total*100):0;
- const pctE=AGG.total?Math.min(100,Math.round(coverN/AGG.total*100)):0;
- const over50=!!AGG.total&&coverN*2>AGG.total;// exact rule: union strictly MORE than 50% of in-scope pages (never a rounded percent)
+ // v7: components are NOT mapped to pages and never add to the page share. Only pages failing this criterion directly
+ // (including project-wide issues redistributed onto real pages in 2b) count toward the >50% test.
+ const coverN=direct.size;
+ const hasFind=direct.size>0||comps.length>0;// a component-only failure is still a finding (Partially Supports, or DNS with a blocker)
+ const pctDP=AGG.total?Math.min(100,Math.round(coverN/AGG.total*100)):0;
+ const pctE=pctDP;
+ const over50=!!AGG.total&&coverN*2>AGG.total;// exact rule: strictly MORE than 50% of in-scope pages (never a rounded percent)
  const ov=OVR[sc],isAAA=LEVELS[sc]==='AAA';
  const auto=autoNASet().has(sc);
  let v;
@@ -1746,82 +1761,69 @@ function rowFor(sc){const direct=new Set(AGG.sc_pages&&AGG.sc_pages[sc]||[]);
  else if(blockerAnywhere||over50)v='dns';
  else v='part';
  const naConflict=(v==='na'&&ov!=='na'&&hasFind);
- const reason=[];if(blockerAnywhere)reason.push('blocker present'+(blk.length?' in '+blk.join(', '):'')+(pageBlk?(blk.length?' + page(s)':' on page(s)'):''));if(over50)reason.push('over half of in-scope pages fail (pages ∪ components = '+coverN+'/'+AGG.total+' = '+pctE+'%)');
+ const reason=[];if(blockerAnywhere)reason.push('blocker present'+(blk.length?' in '+blk.join(', '):'')+(pageBlk?(blk.length?' + page(s)':' on page(s)'):''));if(over50)reason.push('fails on more than half of in-scope pages ('+coverN+'/'+AGG.total+' = '+pctE+'%)');
  return{direct:direct.size,cover:coverN,pctDP,pctE,comps,crit,blk,pageBlk,blockerAnywhere,verdict:v,reason:reason.join('; '),naConflict};}
 const LABEL={dns:'Does Not Support',part:'Partially Supports',sup:'Supports',na:'Not Applicable',ne:'Not Evaluated'};
 /* esc() is shared, defined in the QA module above */
 function failedOn(sc){const comps=(AGG.comps||[]).filter(c=>(AGG.comp_sc[c]||new Set()).has(sc));const pages=[...(AGG.sc_pages&&AGG.sc_pages[sc]||[])].sort();
- const uniP=new Set(AGG.pages||[]);
  let h=comps.map(c=>{const bl=(AGG.comp_blk&&AGG.comp_blk[c]||new Set()).has(sc),cr=(AGG.comp_crit&&AGG.comp_crit[c]||new Set()).has(sc);
   const cls=(bl||cr)?' crit':'',tag=bl?'⛔ ':cr?'⚠ ':'',suf=bl?' (blocker)':cr?' (critical)':'';
-  const cp=[...(MAP[c]||new Set())].filter(p=>uniP.has(p));const un=!cp.length;
-  return '<span class="cchip'+cls+'"'+(un?' title="Not mapped to any pages — contributes 0 pages to Coverage %, which may be undercounted. Map it in section 2."':' title="All '+cp.length+' mapped page(s) count toward Coverage %"')+'>'+tag+esc(c)+suf+(un?' · unmapped':' · '+cp.length+' pg')+'</span>';}).join('');
+  return '<span class="cchip'+cls+'" title="Component finding: '+(bl?'a blocker makes this criterion Does Not Support':'makes this criterion at least Partially Supports')+'. Components do not count toward the page share.">'+tag+esc(c)+suf+' · component</span>';}).join('');
  if(pages.length){const open=openWhere.has(sc);const pb=AGG.sc_pageblk&&AGG.sc_pageblk[sc]&&AGG.sc_pageblk[sc].size;
-  h+='<button type="button" class="tog" data-w="'+sc+'" aria-expanded="'+(open?'true':'false')+'">'+(open?'▾':'▸')+' '+pages.length+' direct page'+(pages.length>1?'s':'')+'</button>';
+  h+='<button type="button" class="tog" data-w="'+sc+'" aria-expanded="'+(open?'true':'false')+'">'+(open?'▾':'▸')+' '+pages.length+' page'+(pages.length>1?'s':'')+'</button>';
   if(pb)h+=' <span class="cchip crit">⛔ blocker on '+pb+' page'+(pb>1?'s':'')+'</span>';
   if(open)h+='<div class="plist">'+pages.map(esc).join(', ')+'</div>';}
- // live coverage-union viewer: every page in the union, with why it is there (direct and/or via which component)
- const srcs={};pages.forEach(p=>{(srcs[p]=srcs[p]||[]).push('direct');});
- comps.forEach(c=>{[...(MAP[c]||new Set())].filter(p=>uniP.has(p)).forEach(p=>{(srcs[p]=srcs[p]||[]).push('via '+c);});});
- const upages=Object.keys(srcs).sort();
- if(upages.length&&comps.length){const openU=openUnion.has(sc);
-  h+=' <button type="button" class="tog" data-u="'+sc+'" aria-expanded="'+(openU?'true':'false')+'">'+(openU?'▾':'▸')+' coverage union: '+upages.length+' page'+(upages.length>1?'s':'')+'</button>';
-  if(openU)h+='<div class="plist">'+upages.map(p=>esc(p)+' — '+srcs[p].map(esc).join(' + ')).join('<br>')+'</div>';}
  const rd=AGG.sc_redist&&AGG.sc_redist[sc];
  if(rd&&rd.size)h+=' <span class="cchip" title="Pages mapped from a project-wide page">↺ '+rd.size+' via project-wide</span>';
  if(!comps.length&&!pages.length)h='<span style="color:var(--mut)">–</span>';
  return h;}
-function threshold(T){return Math.floor(T/2);}// largest union at or below exactly 50% (Does Not Support fires only when the union is MORE than half)
-function fixPlan(sc){const T=AGG.total;const D=[...(AGG.sc_pages&&AGG.sc_pages[sc]||[])];
+function threshold(T){return Math.floor(T/2);}// most failing pages still at or below exactly 50% (Does Not Support fires only above half)
+function fixPlan(sc){const T=AGG.total;const D=[...(AGG.sc_pages&&AGG.sc_pages[sc]||[])].sort();
  const target=threshold(T);
  const comps=(AGG.comps||[]).filter(c=>(AGG.comp_sc[c]||new Set()).has(sc));
  const blk=comps.filter(c=>(AGG.comp_blk&&AGG.comp_blk[c]||new Set()).has(sc));
  const pageBlk=AGG.sc_pageblk&&AGG.sc_pageblk[sc]?[...AGG.sc_pageblk[sc]]:[];
- const uniP=new Set(AGG.pages||[]);const cover=new Set(D);comps.forEach(c=>{(MAP[c]||new Set()).forEach(p=>{if(uniP.has(p))cover.add(p);});});
- const coverN=cover.size,pctE=T?Math.round(coverN/T*100):0,over50=!!T&&coverN*2>T;
+ const coverN=D.length,pctE=T?Math.round(coverN/T*100):0,over50=!!T&&coverN*2>T;
  const blocker=blk.length>0||pageBlk.length>0;
- const why=[];if(blocker)why.push('a <b>blocker</b> issue is present (a blocker is an automatic Does Not Support at any coverage)');if(over50)why.push('the union of directly-failing pages and failing components\u2019 mapped pages covers <b>'+coverN+'/'+T+' = '+pctE+'%</b> of in-scope pages (over 50%)');
+ const why=[];if(blocker)why.push('a <b>blocker</b> issue is present (a blocker is an automatic Does Not Support at any page share)');if(over50)why.push('it fails on <b>'+coverN+'/'+T+' = '+pctE+'%</b> of in-scope pages (over 50%)');
  let h='<div class="plan"><b>Fix plan — '+sc+' '+esc(NAMES[sc]||'')+'</b><br>This criterion is <b>Does Not Support</b> because '+why.join(' <b>and</b> ')+'.';
  let step=1;
  if(blocker){const src=[];if(blk.length)src.push('component(s) <b>'+blk.map(esc).join(', ')+'</b>');if(pageBlk.length)src.push('<b>'+pageBlk.length+'</b> page-level finding(s)');
-  h+='<br><br><b>Step '+(step++)+' — clear every blocker (mandatory):</b> fix the blocker '+sc+' issue(s) in '+src.join(' and ')+'. A single remaining blocker keeps this at Does Not Support regardless of coverage.';
+  h+='<br><br><b>Step '+(step++)+' — clear every blocker (mandatory):</b> fix the blocker '+sc+' issue(s) in '+src.join(' and ')+'. A single remaining blocker keeps this at Does Not Support regardless of the page share.';
   if(pageBlk.length)h+='<div class="plist">'+pageBlk.map(esc).join(', ')+'</div>';}
  if(over50){const need=coverN-target;
-  h+='<br><br><b>Step '+(step++)+' — bring the coverage union to '+target+'/'+T+' (≤50%):</b> at least <b>'+need+'</b> page(s) must leave the union of <b>'+coverN+'</b> failing page(s). Two levers:';
-  const mapped=comps.filter(c=>(MAP[c]||new Set()).size);
-  if(mapped.length){const cl=mapped.map(c=>{const cp=[...MAP[c]];const only=cp.filter(p=>!D.includes(p)).length;return '<b>'+esc(c)+'</b> ('+cp.length+' mapped page'+(cp.length!=1?'s':'')+', '+only+' failing only via this component)';});
-   h+='<br>\u2022 <b>Fix a shared component once</b> \u2014 its entire mapped-page set leaves the union: '+cl.join('; ')+'.';}
-  if(D.length)h+='<br>\u2022 <b>Fix direct page failures</b> on these '+D.length+' page(s):<div class="plist">'+D.map(esc).join(', ')+'</div>';}
- const unm=comps.filter(c=>!(MAP[c]&&MAP[c].size));
- if(unm.length)h+='<br><span style="color:var(--dns)">Warning: component(s) '+unm.map(esc).join(', ')+' are not mapped to any pages, so they contribute 0 pages to Coverage %. Map them in section 2 before trusting this plan \u2014 the true union may be larger.</span>';
+  h+='<br><br><b>Step '+(step++)+' — bring the failing pages to '+target+'/'+T+' (≤50%):</b> fix this criterion on at least <b>'+need+'</b> of these '+D.length+' page(s):<div class="plist">'+D.map(esc).join(', ')+'</div>';
+  const rd=AGG.sc_redist&&AGG.sc_redist[sc];
+  if(rd&&rd.size)h+='<br>'+rd.size+' of these page(s) come from project-wide issues mapped in section 2b; fixing one such issue clears every page it is mapped to.';}
  h+='<br><br>Clearing the step(s) above moves '+sc+' out of <b>Does Not Support</b>.';
  return h+'</div>';}
 function ruleGroups(sc){const inc=document.getElementById('incClosed').checked;const g={};
  FILES.forEach(f=>f.rows.forEach(r=>{if(!r.scs.includes(sc))return;if(/^closed$/i.test(r.status)&&!inc)return;if(isUA(r))return;
-  const key=r.rule||'desc:'+r.desc||'id:'+r.id;if(!g[key])g[key]={rule:r.rule,desc:r.desc,pages:new Set(),ids:new Set()};
-  let pgs;
-  if(PW.has(r.test)){pgs=(PWM[r.test]&&PWM[r.test][r.id])?[...PWM[r.test][r.id]]:[];}
-  else if(/component/i.test(r.unit)){pgs=MAP[r.test]?[...MAP[r.test]]:[];}
-  else{pgs=[r.test];}
-  pgs.filter(p=>!PW.has(p)).forEach(p=>g[key].pages.add(p));// never let a project-wide container name itself enter the remark's page list
+  const key=r.rule||'desc:'+r.desc||'id:'+r.id;if(!g[key])g[key]={rule:r.rule,desc:r.desc,pages:new Set(),comps:new Set(),ids:new Set()};
+  if(PW.has(r.test)){((PWM[r.test]&&PWM[r.test][r.id])?[...PWM[r.test][r.id]]:[]).filter(p=>!PW.has(p)).forEach(p=>g[key].pages.add(p));}// never let a project-wide container name itself enter the remark's page list
+  else if(/component/i.test(r.unit)){g[key].comps.add(r.test);}// components are named as shared components, not spread over pages
+  else{g[key].pages.add(r.test);}
   if(r.id&&!/^auto:/.test(r.id))g[key].ids.add(r.id);}));
- return Object.values(g).filter(x=>x.pages.size);}
+ return Object.values(g).filter(x=>x.pages.size||x.comps.size);}
 function summarize(s,maxWords){maxWords=maxWords||20;if(!s)return'';const t=s.trim();const words=t.split(/\s+/);
- if(words.length<=maxWords)return t;return words.slice(0,maxWords).join(' ')+'\u2026';}
-function locClause(pages){if(!pages.length)return '(not mapped to any real page \u2014 map the component or project-wide issue in section 2 / 2b).';
- return 'on the following page'+(pages.length>1?'s':'')+': '+pages.join('; ')+'.';}
+ if(words.length<=maxWords)return t;return words.slice(0,maxWords).join(' ')+'…';}
+function locClause(pages,comps){comps=comps||[];const parts=[];
+ if(pages.length)parts.push('on the following page'+(pages.length>1?'s':'')+': '+pages.join('; '));
+ if(comps.length)parts.push((pages.length?'and ':'')+'in the following shared component'+(comps.length>1?'s':'')+': '+comps.join('; '));
+ if(!parts.length)return '(not mapped to any real page — map the project-wide issue in section 2b).';
+ return parts.join(', ')+'.';}
 function remarksParts(sc){const x=rowFor(sc);if(x.verdict!=='part'&&x.verdict!=='dns')return null;
  const dns=x.verdict==='dns';const acr=(VDATA.acrintro&&VDATA.acrintro[sc])||{};
  const intro=acr[dns?'d':'p']||'';
  const groups=ruleGroups(sc);const n=groups.length||1;
  const suffix=dns?(n>1?'The following issues exist:':'The following issue exists:'):(n>1?'The following exceptions exist:':'The following exception exists:');
  const lead=(intro?intro+' ':'')+suffix;
- if(!groups.length)return{lead,bullets:[{text:'(No individual issue rows matched this criterion in the uploaded CSV \u2014 verify Rule ID / Test Unit columns.)',ids:[]}]};
- const bullets=groups.map(g=>{const pages=[...g.pages].filter(p=>!PW.has(p)).sort();
-  const t=g.rule&&VDATA.rulemap[g.rule];const useMulti=pages.length>1;
+ if(!groups.length)return{lead,bullets:[{text:'(No individual issue rows matched this criterion in the loaded data — verify Rule ID / Test Unit columns.)',ids:[]}]};
+ const bullets=groups.map(g=>{const pages=[...g.pages].filter(p=>!PW.has(p)).sort();const comps=[...g.comps].sort();
+  const t=g.rule&&VDATA.rulemap[g.rule];const useMulti=pages.length+comps.length>1;
   const body=t&&((useMulti&&t[1])||t[0]||t[1]);
-  const text=body?(body+' This occurs '+locClause(pages)):
-   ('\u26a0\ufe0f [Action Required: Change to Human-Centered VPAT Text] '+summarize(g.desc||(t&&t[2])||g.rule||'Unrecognized issue')+'. This occurs '+locClause(pages));
+  const text=body?(body+' This occurs '+locClause(pages,comps)):
+   ('⚠️ [Action Required: Change to Human-Centered VPAT Text] '+summarize(g.desc||(t&&t[2])||g.rule||'Unrecognized issue')+'. This occurs '+locClause(pages,comps));
   return{text,ids:[...g.ids].sort()};});
  return{lead,bullets};}
 function genRemarks(sc){const p=remarksParts(sc);if(!p)return '';return p.lead+p.bullets.map(b=>'\n\n\u2022 '+b.text).join('');}
@@ -1889,22 +1891,18 @@ function computeRows(scs,tb){
     document.execCommand('insertText',false,' '+btn.dataset.tag+' ');
     if(sel.rangeCount)SAVEDRANGE[taId]=sel.getRangeAt(0).cloneRange();});}});
  return cnt;}
-// The set of success criteria whose coverage picture includes a given page: the page fails the SC directly
-// (AGG.sc_pages already merges direct + redistributed project-wide failures), or a failing component mapped
-// to that page fails the SC. This mirrors the union used for the verdict, restricted to one page.
+// The success criteria failing on a given page: direct failures plus project-wide issues redistributed onto it
+// (AGG.sc_pages already merges both). Components are not mapped to pages in v7, so they never reach a page here.
 function scsFailingOnPage(page){const out=new Set();
  const sp=AGG.sc_pages||{};Object.keys(sp).forEach(sc=>{if(sp[sc]&&sp[sc].has(page))out.add(sc);});
- (AGG.comps||[]).forEach(c=>{if((MAP[c]||new Set()).has(page))(AGG.comp_sc[c]||new Set()).forEach(s=>out.add(s));});
  return out;}
-// Every individual failure (issue row) that reaches a page, tagged with how it gets there: a direct issue on
-// the page, an issue on a component mapped to the page, or a project-wide issue redistributed onto the page.
-// Honors the Include-Closed toggle and always excludes User Agent issues, exactly like the aggregate math.
+// Every individual failure (issue row) that reaches a page: a direct issue on the page, or a project-wide issue
+// redistributed onto it. Honors the Include-Closed toggle and always excludes User Agent issues, like the verdict math.
 function pageFailureDetail(page){const inc=document.getElementById('incClosed').checked;const items=[];
  FILES.forEach(f=>f.rows.forEach(r=>{if(!r.scs.length)return;
-  if(/^closed$/i.test(r.status)&&!inc)return;if(isUA(r))return;
+  if(/^closed$/i.test(r.status)&&!inc)return;if(isUA(r))return;if(/component/i.test(r.unit))return;
   const base={id:r.id,desc:r.desc,impact:r.impact,scs:r.scs.slice(),url:r.url,blk:/blocker/i.test(r.impact||'')};
-  if(/component/i.test(r.unit)){if((MAP[r.test]||new Set()).has(page))items.push(Object.assign({source:'component',via:r.test},base));}
-  else if(PW.has(r.test)){if(PWM[r.test]&&PWM[r.test][r.id]&&PWM[r.test][r.id].has(page))items.push(Object.assign({source:'projectwide',via:r.test},base));}
+  if(PW.has(r.test)){if(PWM[r.test]&&PWM[r.test][r.id]&&PWM[r.test][r.id].has(page))items.push(Object.assign({source:'projectwide',via:r.test},base));}
   else if(r.test===page)items.push(Object.assign({source:'direct',via:''},base));}));
  return items;}
 // Populate the "Filter by page" dropdown in the results toolbar from the current in-scope page universe,
@@ -1969,7 +1967,7 @@ function compute(){renderPageFilter();const scs=allSC();
  computeRows(visAA,document.getElementById('rows-aa'));
  if(visAAA.length){document.getElementById('aaaDetails').style.display='';computeRows(visAAA,document.getElementById('rows-aaa'));}
  else{document.getElementById('aaaDetails').style.display='none';document.getElementById('rows-aaa').innerHTML='';}
- if(pfBanner){if(pf){const n=visA.length+visAA.length+visAAA.length;pfBanner.innerHTML='<div class="pfbanner"><span>Showing only the <b>'+n+'</b> criteria whose coverage picture includes <b>'+esc(pf)+'</b>. The summary cards above still reflect the whole report.</span><button type="button" id="pfClear">Show all pages</button></div>';const cb=document.getElementById('pfClear');if(cb)cb.onclick=()=>{pageFilter='';const s=document.getElementById('pageFilter');if(s)s.value='';compute();};}else pfBanner.innerHTML='';}
+ if(pfBanner){if(pf){const n=visA.length+visAA.length+visAAA.length;pfBanner.innerHTML='<div class="pfbanner"><span>Showing only the <b>'+n+'</b> criteria failing on <b>'+esc(pf)+'</b>. The summary cards above still reflect the whole report.</span><button type="button" id="pfClear">Show all pages</button></div>';const cb=document.getElementById('pfClear');if(cb)cb.onclick=()=>{pageFilter='';const s=document.getElementById('pageFilter');if(s)s.value='';compute();};}else pfBanner.innerHTML='';}
  renderByPageList();
  document.getElementById('s-pages').textContent=AGG.total||0;
  document.getElementById('s-ua').textContent=AGG.nUA||0;
@@ -1978,21 +1976,21 @@ function compute(){renderPageFilter();const scs=allSC();
  document.getElementById('s-sup').textContent=cnt.sup;document.getElementById('s-part').textContent=cnt.part;
  document.getElementById('s-dns').textContent=cnt.dns;document.getElementById('s-na').textContent=cnt.na;document.getElementById('s-ne').textContent=cnt.ne;}
 function exportCSV(){const scs=allSC();if(!scs.length){alert('No data to export.');return;}
- let rows=[['SC','Level','Criterion','Direct page failures','Total pages','Coverage','Coverage %','Conformance','Remarks (draft)','Blocker components','Critical components','All failing components','Page-level blocker','Why Does Not Support']];
- scs.forEach(sc=>{const x=rowFor(sc);rows.push([sc,LEVELS[sc]||'',NAMES[sc]||'Unknown',x.direct,AGG.total,x.cover,x.pctE+'%',LABEL[x.verdict],genRemarks(sc),x.blk.join('; '),x.crit.join('; '),x.comps.join('; '),x.pageBlk?'Yes':'',x.verdict=='dns'?x.reason:'']);});
+ let rows=[['SC','Level','Criterion','Pages failing','Total pages','Pages failing %','Conformance','Remarks (draft)','Failing components (not counted in %)','Blocker components','Critical components','Page-level blocker','Why Does Not Support']];
+ scs.forEach(sc=>{const x=rowFor(sc);rows.push([sc,LEVELS[sc]||'',NAMES[sc]||'Unknown',x.direct,AGG.total,x.pctE+'%',LABEL[x.verdict],genRemarks(sc),x.comps.join('; '),x.blk.join('; '),x.crit.join('; '),x.pageBlk?'Yes':'',x.verdict=='dns'?x.reason:'']);});
  rows.push([]);rows.push(['Methodology notes']);
  rows.push(['Conformance levels follow ITI VPAT 2.5 definitions: Supports / Partially Supports / Does Not Support / Not Applicable / Not Evaluated (WCAG AAA only).']);
- rows.push(['"Does Not Support" = the majority of product functionality does not meet the criterion, operationalized here as: the union of directly-failing pages and every failing component\u2019s mapped pages covers more than 50% of in-scope pages, OR a blocker-level issue is present anywhere.']);
- rows.push(['"Partially Supports" = some functionality does not meet the criterion (a failure that is not a majority).']);
- rows.push(['Coverage = union of directly-failing pages and every failing component mapped-page set (deduped). Component severity is not used; every failing component contributes its full page breadth.']);
- rows.push(['Does Not Support if: a blocker is present anywhere, OR the page union covers more than 50% of in-scope pages. Otherwise Partially Supports where findings exist.']);
+ rows.push(['Does Not Support if: a blocker-level issue is present anywhere (on a page or a shared component), OR the criterion fails directly on more than 50% of in-scope pages.']);
+ rows.push(['Partially Supports if: the criterion has findings on 50% of in-scope pages or fewer (or only on shared components) and no blocker.']);
+ rows.push(['Shared components are not mapped to pages and are not counted toward the page share. A component finding still makes the criterion at least Partially Supports.']);
  rows.push(['Project-wide pages: a page used to log application-wide issues is excluded from the page count, and each of its issues is redistributed to the real pages where it reproduces. Redistributed issues are counted as direct page failures on those pages.']);
  if((AGG.pwPages||[]).length)rows.push(['Project-wide pages used in this report: '+AGG.pwPages.join('; ')+'.']);
+ const runs=FILES.filter(f=>f.runId);if(runs.length)rows.push(['Test Runs loaded: '+runs.map(f=>f.name+' ['+f.runId+']').join('; ')+'.']);
  rows.push(['Denominator (total in-scope pages) used for this report: '+(AGG.total||0)+'.']);
  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='vpat_conformance.csv';a.click();}
-function resetMap(){if(confirm('Clear all component mappings, project-wide selections, and overrides?')){MAP={};OVR={};PW=new Set();PWM={};PWAUTO=new Set();autoDetectPW();refresh();}}
-function newVpat(){if(confirm('Start a new VPAT? This clears uploaded files, the page list, total pages, all mappings and overrides.')){FILES=[];MAP={};OVR={};PW=new Set();PWM={};PWAUTO=new Set();EXTRA=new Set();openWhere=new Set();openFix=new Set();openRem=new Set();openUnion=new Set();openByPage=new Set();pageFilter='';document.getElementById('pageList').value='';document.getElementById('totPages').value='';const bps=document.getElementById('bypageSearch');if(bps)bps.value='';refresh();}} /* v7 */
+function resetMap(){if(confirm('Clear project-wide selections and overrides?')){MAP={};OVR={};PW=new Set();PWM={};PWAUTO=new Set();autoDetectPW();refresh();}}
+function newVpat(){if(confirm('Start a new VPAT? This clears loaded Test Runs, uploaded files, the page list, total pages, all mappings and overrides.')){FILES=[];MAP={};OVR={};PW=new Set();PWM={};PWAUTO=new Set();EXTRA=new Set();openWhere=new Set();openFix=new Set();openRem=new Set();openUnion=new Set();openByPage=new Set();pageFilter='';document.getElementById('pageList').value='';document.getElementById('totPages').value='';const bps=document.getElementById('bypageSearch');if(bps)bps.value='';refresh();}} /* v7 */
 
 const drop=document.getElementById('drop'),fileInput=document.getElementById('file');
 drop.onclick=()=>fileInput.click();
@@ -2017,5 +2015,74 @@ const setAllSections=o=>document.querySelectorAll('details.sect,details.lsec').f
 document.getElementById('collapseAll').onclick=()=>setAllSections(false);
 document.getElementById('expandAll').onclick=()=>setAllSections(true);
 refresh();
+
+/* =================================================================
+   LOAD FROM AN axe Auditor TEST RUN, through A11y Helper
+   A web page can't read axe Auditor itself (cross-origin, and it needs the
+   user's Auditor sign-in), so the A11y Helper extension does the reading,
+   with the same reader as its QA Tool: its content script on this site
+   passes the request to the extension, which reads the run with this
+   browser's Auditor sign-in and hands back the run's issue CSV plus the
+   run's Components / Pages lists. Protocol (window.postMessage, same window,
+   same origin only):
+     page -> A11y Helper  {source:'vpat-suite', type:'hello'|'loadRun'|'cancel', id?, text?}
+     A11y Helper -> page  {source:'a11y-helper-bridge', type:'ready'|'progress'|'done'|'error', ...}
+   ================================================================= */
+const RUN_BRIDGE={ready:false,version:'',waiters:[],jobs:{}};
+let runJob=null;
+function runIdOf(t){const s=String(t||'').trim();const m=/test-?runs?\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i.exec(s)||/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(s);return m?m[1].toLowerCase():null;}
+window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const d=e.data;if(!d||d.source!=='a11y-helper-bridge')return;
+ if(d.type==='ready'){RUN_BRIDGE.ready=true;RUN_BRIDGE.version=d.version||'';RUN_BRIDGE.waiters.splice(0).forEach(f=>f(true));return;}
+ const job=RUN_BRIDGE.jobs[d.id];if(!job)return;
+ if(d.type==='progress')job.progress(d.progress||{});
+ else if(d.type==='done'){delete RUN_BRIDGE.jobs[d.id];job.resolve(d.run||{});}
+ else if(d.type==='error'){delete RUN_BRIDGE.jobs[d.id];const er=new Error(d.message||'Could not load the Test Run.');er.code=d.code||'';job.reject(er);}});
+function bridgeReady(ms){if(RUN_BRIDGE.ready)return Promise.resolve(true);
+ return new Promise(res=>{let done=false;const f=v=>{if(!done){done=true;res(v);}};RUN_BRIDGE.waiters.push(f);
+  window.postMessage({source:'vpat-suite',type:'hello'},location.origin);setTimeout(()=>f(false),ms||1500);});}
+function runStatus(msg,kind){const el=document.getElementById('runStatus');el.className='status-msg'+(msg?' '+(kind||'info'):'');el.textContent=msg||'';}
+function runProgressText(p){if(!p)return'';
+ if(p.phase==='start')return 'Opening the Test Run in axe Auditor…';
+ if(p.phase==='units'&&p.unitCounts)return 'Reading the Test Run…';
+ if(p.phase==='export')return 'Downloading the Test Run’s issue export from axe Auditor'+(p.seconds?' ('+p.seconds+' s)…':'…');
+ if(p.phase==='pages')return 'Reading the issue list: page '+p.done+' of '+p.total+'…';
+ if(p.phase==='details')return 'Reading issue details: '+p.done+' of '+p.total+'…';
+ return '';}
+function runErrorText(e){if(!e)return 'Could not load the Test Run.';
+ if(e.code==='auth')return 'Sign in to axe Auditor in this browser (open axeauditor.dequecloud.com and log in), then try again.';
+ if(e.code==='not_found')return 'axe Auditor couldn’t find that Test Run, or your account can’t open it. Check the URL or ID.';
+ if(e.code==='network')return 'Couldn’t reach axe Auditor. Check your connection, then try again.';
+ if(e.code==='timeout'||e.code==='stalled')return 'axe Auditor took too long to answer. Try again in a moment.';
+ if(e.code==='cancelled')return 'Loading was cancelled.';
+ return e.message||'Could not load the Test Run.';}
+const NO_EXT_MSG='A11y Helper wasn’t found in this browser, or this copy of it can’t load Test Runs for the VPAT Suite yet. Install or update A11y Helper, reload this page and try again — or upload the Test Run’s CSV export below.';
+function addRun(run){const name=(run.name||('Test Run '+String(run.runId||'').slice(0,8)))+' (Test Run)';
+ const idx=FILES.findIndex(f=>f.runId===run.runId);if(idx>=0)FILES.splice(idx,1);// loading the same run again replaces it
+ const comps=run.components||[],pages=(run.pages||[]).map(p=>String(p).trim()).filter(Boolean);
+ ingest(name,run.csv||'',{runId:run.runId,components:comps,unitPages:pages});
+ autoDetectPW();refresh();
+ const f=FILES.find(x=>x.runId===run.runId);const n=f?f.rows.length:0;
+ let msg='Loaded “'+(run.name||run.runId)+'”: '+n+' issue'+(n!=1?'s':'')+(pages.length?', '+pages.length+' page'+(pages.length!=1?'s':''):'')+(comps.length?', '+comps.length+' component'+(comps.length!=1?'s':''):'')+'.';
+ if(run.via==='list')msg+=' Read issue by issue because the run’s export link was not available'+(run.missing&&run.missing.length?'; not loaded: '+run.missing.join(', '):'')+'.';
+ runStatus(msg,'ok');}
+async function loadTestRun(){const inp=document.getElementById('runUrl'),btn=document.getElementById('runLoad'),cancel=document.getElementById('runCancel');
+ if(runJob)return;
+ const text=inp.value.trim();
+ if(!runIdOf(text)){runStatus('Paste an axe Auditor Test Run URL (…/test-run/<id>/…) or the run’s ID.','error');inp.focus();return;}
+ btn.disabled=true;runStatus('Looking for A11y Helper…','info');
+ if(!await bridgeReady(1500)){btn.disabled=false;runStatus(NO_EXT_MSG,'error');return;}
+ const id='run-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);runJob=id;cancel.hidden=false;
+ runStatus('Opening the Test Run in axe Auditor…','info');
+ try{const run=await new Promise((resolve,reject)=>{RUN_BRIDGE.jobs[id]={resolve,reject,progress:p=>{const t=runProgressText(p);if(t)runStatus(t,'info');}};
+   window.postMessage({source:'vpat-suite',type:'loadRun',id,text},location.origin);});
+  addRun(run);}
+ catch(e){runStatus(runErrorText(e),'error');}
+ finally{runJob=null;btn.disabled=false;cancel.hidden=true;}}
+document.getElementById('runLoad').onclick=loadTestRun;
+document.getElementById('runUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadTestRun();}});
+document.getElementById('runCancel').onclick=()=>{if(!runJob)return;const id=runJob;window.postMessage({source:'vpat-suite',type:'cancel',id},location.origin);
+ const job=RUN_BRIDGE.jobs[id];if(job){delete RUN_BRIDGE.jobs[id];const er=new Error('cancelled');er.code='cancelled';job.reject(er);}};
+// suite.html#calc?run=<url or id> / index.html?run=<url or id> pre-fills the field
+(()=>{try{const q=new URLSearchParams(location.search).get('run');if(q)document.getElementById('runUrl').value=q;}catch(e){}})();
 </script>
 </body></html>
